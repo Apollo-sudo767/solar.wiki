@@ -1,37 +1,37 @@
+> 🌐 **Official Interactive Hub**: This wiki is published as an interactive book with instant full-text search (<kbd>S</kbd>) on [**GitHub Pages**](https://apollo-sudo767.github.io/solar/).
+>
+> 📖 Read this page on GitHub Pages: [**https://apollo-sudo767.github.io/solar/**](https://apollo-sudo767.github.io/solar/)
+
+---
+
 # Fleet Overview 🪐
 
-Solar manages a constellation of specialized machines, each named after planets and moons in the solar system.
+Solar orchestrates an entire constellation of 11 machines across physical workstations, laptops, gaming rigs, storage arrays, cloud servers, and testbeds.
 
 ______________________________________________________________________
 
-## 🌕 The Jupiter Moon Stack *(Self-Contained Storage & Nodes)*
+## 🗺️ The Constellation Map
 
-Configured with **Universal Disko**, **LUKS Encryption**, **Btrfs** (`zstd` compression, `noatime`, auto-scrubbing), and **zero dependencies on private secret repositories**.
-
-| Host | Celestial Namesake | Role & Hardware | Key Highlights |
-| :--- | :--- | :--- | :--- |
-| **`thebe`** | Inner Moon (Jupiter XIV) | **Intel Mac Mini**<br>• Intel CPU & iGPU<br>• Apple SMC sensors | UEFI `limine` bootloader, Disko LUKS + Btrfs on SATA/NVMe SSD, `applesmc` thermal control, AppArmor, Tailscale. |
-| **`ganymede`** | Galilean Moon (Jupiter III) | **Dedicated NAS**<br>• Fast NVMe OS cache<br>• Multi-HDD storage pool | Samba (SMB3 enforced), NFSv4, Avahi mDNS (`ganymede.local`), `smartd` health monitoring, weekly Btrfs auto-scrub. |
-| **`callisto`** | Galilean Moon (Jupiter IV) | **General Storage & Backup**<br>• NVMe + HDD pool | Syncthing peer folder synchronization, backup utilities (Restic, Borg, Rclone, Rsync), `smartd` monitoring, weekly Btrfs scrub. |
-
-______________________________________________________________________
-
-## 🚀 Workstations, Laptops & Portable Devices
-
-| Host | Celestial Body | Role & Architecture | Key Highlights |
-| :--- | :--- | :--- | :--- |
-| **`mars`** | Planet Mars | **Primary Workstation**<br>• AMD CPU + Nvidia GPU | Niri scrollable Wayland compositor, ReGreet, wipe-on-boot tmpfs root, multi-NVMe speed pool + HDD bulk pool, Sunshine game streaming, Wooting keyboard support. |
-| **`mercury`** | Planet Mercury | **Portable Laptop**<br>• Intel CPU/iGPU | Niri Wayland compositor, aggressive power/battery saving profiles, trackpad gestures, wipe-on-boot tmpfs root. |
-| **`elara`** | Moon of Jupiter | **Gaming & Media Rig**<br>• AMD CPU + Nvidia GPU | KDE Plasma, SDDM, Stylix Strawberry theme, Steam Gamescope, Sunshine streaming server, DaVinci Resolve, OBS Studio. |
-| **`europa`** | Moon of Jupiter | **VR & Media Rig**<br>• Intel CPU + Nvidia GPU | KDE Plasma, Meta Quest wired VR support, video recording/editing suite. |
-| **`amalthea`** | Moon of Jupiter | **Handheld Console**<br>• Intel Atom z8350 | Auto-boots directly into Steam Big Picture via Gamescope on KDE Plasma, low-power Atom kernel optimizations. |
-| **`phobos`** | Moon of Mars | **MacBook**<br>• Apple Silicon (`aarch64-darwin`) | Managed via `nix-darwin`, Homebrew bundle integration, system defaults, Logseq, Raycast, AP-Office. |
-| **`io`** | Moon of Jupiter | **Testbed Node**<br>• x86_64 Linux | Rust-based COSMIC Desktop Environment & COSMIC Greeter, Stylix Space theme. |
+| Host | Form Factor | Architecture | Primary Role | Platform & UI | Storage Tier |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`mars`** | Desktop Workstation | `x86_64-linux` | Primary Workstation & Esports Rig | Niri (Sky Theme) | Ephemeral `tmpfs` + 2x NVMe + 2x HDD |
+| **`mercury`** | Laptop | `x86_64-linux` | Portable Development | Niri (Sky Theme) | Ephemeral `tmpfs` + 1x NVMe |
+| **`phobos`** | MacBook | `aarch64-darwin` | macOS Mobility & Apple Silicon | macOS + Homebrew | APFS Encrypted |
+| **`elara`** | Gaming Rig | `x86_64-linux` | 4K Gaming & Live Streaming | KDE Plasma 6 (Strawberry) | Standard Btrfs + 1x SSD |
+| **`europa`** | VR Workstation | `x86_64-linux` | VR Streaming & Video Production | KDE Plasma 6 (Forest) | Standard Btrfs + 1x SSD |
+| **`amalthea`** | Handheld Console | `x86_64-linux` | Portable Steam Gaming | Steam Big Picture (Gamescope) | Standard Btrfs + eMMC/SD |
+| **`thebe`** | Mac Mini Node | `x86_64-linux` | Compact Desktop / Server Node | Headless / Limine | Standard Btrfs + LUKS2 |
+| **`ganymede`** | Storage Server | `x86_64-linux` | Dedicated NAS (Samba / NFS) | Headless Server | Standard Btrfs + 1x NVMe + 2x HDD |
+| **`callisto`** | Backup Server | `x86_64-linux` | Backup & Syncthing Node | Headless Server | Standard Btrfs + 1x NVMe + 1x HDD |
+| **`venus`** | Cloud Server | `x86_64-linux` | Web, Cloud Services & Game Servers | Headless Server | Standard Btrfs + 1x NVMe |
+| **`io`** | Testbed | `x86_64-linux` | Experimental Desktop Testing | COSMIC Desktop (Space) | Standard Btrfs |
 
 ______________________________________________________________________
 
-## 🌐 Server & Cloud Infrastructure
+## 🏛️ Fleet Subsections
 
-| Host | Celestial Body | Role | Hosted Services |
-| :--- | :--- | :--- | :--- |
-| **`venus`** | Planet Venus | **Multi-Service Server**<br>• AMD CPU | Nginx reverse proxy with automated Dynamic DNS & Lego SSL certificates, Joplin Server, Zotero sync server, LanguageTool grammar server, dedicated Factorio & Minecraft servers. |
+- **[Workstations & Portables](workstations.md)**: Details for **Mars**, **Mercury**, and **Phobos**.
+- **[Gaming, VR & Rigs](gaming-vr.md)**: Details for **Elara**, **Europa**, and **Amalthea**.
+- **[The Jupiter Moon Stack](jupiter-stack.md)**: Details for standalone storage nodes **Thebe**, **Ganymede**, and **Callisto**.
+- **[Server & Cloud Infrastructure](servers.md)**: Multi-service web and game server **Venus**.
+- **[Testbeds & Experimental](testbeds.md)**: Experimental COSMIC workstation **Io**.

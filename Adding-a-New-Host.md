@@ -1,6 +1,12 @@
+> 🌐 **Official Interactive Hub**: This wiki is published as an interactive book with instant full-text search (<kbd>S</kbd>) on [**GitHub Pages**](https://apollo-sudo767.github.io/solar/).
+>
+> 📖 Read this page on GitHub Pages: [**https://apollo-sudo767.github.io/solar/**](https://apollo-sudo767.github.io/solar/)
+
+---
+
 # Adding a New Host 🍼
 
-Adding a new machine to the Solar flake is fast and automated.
+Adding a new machine to the Solar flake is fast, declarative, and automated.
 
 ______________________________________________________________________
 
@@ -37,7 +43,7 @@ ______________________________________________________________________
 
 ## 🧩 Step 3: Create `default.nix` (with inline `meta` and `module`)
 
-Define host metadata (`system`, `stable`, `useSolarSecrets`) and enable your desired features in `modules/hosts/<hostname>/default.nix`:
+Define the host metadata (`system`, `stable`, `useSolarSecrets`) and enable features in `modules/hosts/<hostname>/default.nix`:
 
 ```nix
 {
@@ -55,23 +61,25 @@ Define host metadata (`system`, `stable`, `useSolarSecrets`) and enable your des
     system.stateVersion = "26.11";
 
     myFeatures = {
-      core = {
-        system.core-branch.enable = true;
-        system.disko.speedDisks = [ "/dev/nvme0n1" ];
-        system.users.usernames = [ "apollo" ];
-        boot = {
-          enable = true;
-          loader = "limine";
-        };
-        security.security.enable = true;
-        security.ssh.enable = true;
-        security.agenix.enable = false;
-        nix.lix.enable = true;
+      # 🌲 High-Level Functional Suites
+      suites = {
+        workstation.enable = true;
+        gaming.enable = true;
+        desktops.niri.enable = true;
       };
 
+      # 🎛️ Host Storage & Disks
+      core.system.disko.speedDisks = [ "/dev/nvme0n1" ];
+
+      # ⚙️ Hardware Drivers
       hardware.cpu-gpu.intel.enable = true;
-      programs.terminal.ghostty.enable = true;
-      services.networking.tailscale.enable = true;
+
+      # 🎨 Host Styling & Display Manager (Strictly Host-Managed)
+      platforms.styling = {
+        stylix.enable = true;
+        flavors.sky.enable = true;
+      };
+      platforms.addons.displayManager.manager = "regreet";
     };
   };
 }
