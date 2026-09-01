@@ -1,9 +1,3 @@
-> 🌐 **Official Interactive Hub**: This wiki is published as an interactive book with instant full-text search (<kbd>S</kbd>) on [**GitHub Pages**](https://apollo-sudo767.github.io/solar/).
->
-> 📖 Read this page on GitHub Pages: [**https://apollo-sudo767.github.io/solar/**](https://apollo-sudo767.github.io/solar/)
-
----
-
 # Setting Up a Basic Server Host 🖧
 
 This guide walks you through setting up a headless, high-performance server in Solar—such as a home lab storage node, application host, or dedicated game server (like the Jupiter Moon stack: *Callisto*, *Ganymede*, *Europa*).
@@ -81,14 +75,7 @@ Create `modules/hosts/<hostname>/default.nix`. Below is a complete, production-g
 
       myFeatures = {
         # -------------------------------------------------------------
-        # 1. 🌲 COMPOSABLE SERVER SUITE
-        # -------------------------------------------------------------
-        # Enables hardened SSH, AppArmor, Tailscale, Lix, automated GC,
-        # modern shell (Zsh/Starship), Helix, NH, and Udisks2 storage daemons.
-        suites.server.enable = true;
-
-        # -------------------------------------------------------------
-        # 2. 🎛️ HOST STORAGE & SECRETS
+        # 1. HEADLESS CORE FOUNDATION
         # -------------------------------------------------------------
         core = {
           system = {
@@ -110,43 +97,104 @@ Create `modules/hosts/<hostname>/default.nix`. Below is a complete, production-g
               ];
             };
           };
+          shell = {
+            shell-branch.enable = true; # Zsh, Starship prompt, and CLI toolkit
+            cli.enable = true;
+          };
           boot = {
             enable = true;
             loader = "limine";        # Modern, reliable bootloader
             kernel = "latest";        # Latest LTS/stable kernel for broad hardware support
+            secureBoot.enable = false; # Optional: enable if motherboard supports enrolled keys
           };
-          security.agenix.usePrivateSecrets = true;
+          security = {
+            security = {
+              enable = true;
+              useAppArmor = true;
+              useOOMD = true;         # Protect against out-of-memory lockups
+            };
+            ssh.enable = true;
+            agenix = {
+              enable = true;
+              usePrivateSecrets = true;
+            };
+            nix = {
+              lix.enable = true;
+              automation.enable = true; # Automated daily garbage collection
+            };
+          };
         };
 
         # -------------------------------------------------------------
-        # 3. ⚙️ HARDWARE & TRANSCODING
+        # 2. HARDWARE & POWER
         # -------------------------------------------------------------
         hardware = {
           cpu-gpu.intel.enable = true;  # Intel QuickSync / hardware transcoding
+          peripherals.bluetooth.enable = false; # Disabled on headless servers to save resources
+          peripherals.wifi.enable = false;      # Prefer wired Ethernet on servers
         };
 
         # -------------------------------------------------------------
-        # 4. 🌐 SERVER WORKLOADS & SHARES
+        # 3. ESSENTIAL SERVER UTILITIES
         # -------------------------------------------------------------
-        services.servers = {
-          # Samba / SMB Network File Shares
-          samba = {
-            enable = true;
-            shares = {
-              storage = {
-                path = "/storage/bulk";
-                browseable = "yes";
-                "read only" = "no";
-                "guest ok" = "no";
-              };
-            };
+        programs = {
+          terminal = {
+            ghostty.enable = false;    # No GUI terminal needed
+            helix.enable = true;       # Fast terminal editor
+            fastfetch.enable = true;
+            nh.enable = true;          # CLI management helper
+            direnv.enable = true;
+            nix-ld.enable = true;      # Run dynamic binaries without patching
+          };
+        };
+
+        # -------------------------------------------------------------
+        # 4. SERVER SERVICES & DAEMONS
+        # -------------------------------------------------------------
+        services = {
+          # Storage & Hardware Monitoring
+          hardware = {
+            udisks2.enable = true;
           };
 
-          # Minecraft Dedicated Server (optional)
-          minecraft = {
-            sllv = {
+          # Networking & Remote Access
+          networking = {
+            enable = true;
+            tailscale.enable = true;   # Private WireGuard mesh access
+            resolved.enable = true;
+          };
+
+          # Application Workloads
+          servers = {
+            # Minecraft Dedicated Server (via nix-minecraft)
+            minecraft = {
               enable = true;
-              port = 25565;
+              eula = true;
+              openFirewall = true;
+            };
+
+            # Joplin Sync Server / Note Syncing
+            joplin = {
+              enable = false;
+              port = 22300;
+            };
+
+            # Samba / SMB Network File Shares
+            samba = {
+              enable = true;
+              shares = {
+                storage = {
+                  path = "/storage/bulk";
+                  browseable = "yes";
+                  "read only" = "no";
+                  "guest ok" = "no";
+                };
+              };
+            };
+
+            # NFS Exports
+            nfs = {
+              enable = false;
             };
           };
         };

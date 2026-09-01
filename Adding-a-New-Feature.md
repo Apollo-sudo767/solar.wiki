@@ -1,12 +1,6 @@
-> 🌐 **Official Interactive Hub**: This wiki is published as an interactive book with instant full-text search (<kbd>S</kbd>) on [**GitHub Pages**](https://apollo-sudo767.github.io/solar/).
->
-> 📖 Read this page on GitHub Pages: [**https://apollo-sudo767.github.io/solar/**](https://apollo-sudo767.github.io/solar/)
+# Adding a New Feature 🧩
 
----
-
-# Adding a New Feature Module 🧩
-
-Every reusable tool, service, desktop environment, or hardware profile is represented as a self-contained module under `/modules`.
+Every reusable tool, service, desktop environment, or hardware profile is represented as a module under `/modules`.
 
 ______________________________________________________________________
 
