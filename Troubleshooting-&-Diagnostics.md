@@ -1,86 +1,106 @@
-> 🌐 **Official Interactive Hub**: This wiki is published as an interactive book with instant full-text search (<kbd>S</kbd>) on [**GitHub Pages**](https://apollo-sudo767.github.io/solar/).
->
-> 📖 Read this page on GitHub Pages: [**https://apollo-sudo767.github.io/solar/**](https://apollo-sudo767.github.io/solar/)
-
----
-
 # Troubleshooting & Diagnostics 🔧
 
-Solutions to common issues, recovery procedures, and diagnostic steps across the Solar fleet.
+Diagnostic procedures, emergency rescue workflows, and recovery runbooks for the Solar ecosystem.
 
 ______________________________________________________________________
 
-## 🖥️ Graphical & Display Issues
+## 🖥️ Graphical & Compositor Recovery
 
-### 1. Black Screen on Nvidia GPUs
-If a display fails to light up on Nvidia hardware after a kernel update:
-1. Verify open kernel modules: Ensure `hardware.cpu-gpu.nvidia.open = true` is set for Turing+ GPUs (GTX 16xx, RTX 20xx+).
-2. For legacy Maxwell/Pascal GPUs (GTX 9xx/10xx), set `open = false; legacy = true;`.
-3. Check DRM modesetting: Ensure `KWIN_DRM_USE_MODIFIERS = "1"` or `NVD_BACKEND = "direct"` is set if running Wayland.
+### Black Screen on Boot (Nvidia / DRM)
 
-### 2. Monitor Not Detected or Wrong Refresh Rate in Niri
-1. Run `niri msg outputs` in terminal to view physical EDID names and connector IDs (e.g. `DP-1`, `HDMI-A-1`).
-2. Update the `name` or `aliases` list in `platforms.desktops.niri.monitors` with the physical device identifier.
-3. Reload Niri live without restarting:
+If your display manager fails to start after a kernel or driver update:
+
+1. Switch to a TTY via <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F3</kbd>.
+1. Log in with your user credentials.
+1. Check the display manager and compositor logs:
    ```bash
-   niri msg action reload-config
+   journalctl -u greetd.service -b 0 --no-pager
+   ```
+1. Roll back to the previous known-good NixOS generation directly from the bootloader menu (Limine), or run:
+   ```bash
+   sudo nix-env --rollback -p /nix/var/nix/profiles/system
+   sudo /nix/var/nix/profiles/system/bin/switch-to-configuration switch
+   ```
+
+### Reset Broken Wayland Compositor Configs
+
+If a compositor (Niri, Hyprland, Sway) fails to load due to a syntax error:
+
+```bash
+# Check configuration syntax
+niri validate
+
+# Emergency launch into bare Wayland shell
+niri --wayland-display-name emergency-session
+```
+
+______________________________________________________________________
+
+## 💾 Storage & Filesystem Recovery
+
+### Emergency Btrfs Repair
+
+If a Btrfs filesystem refuses to mount read-write due to corruption or dirty shutdown:
+
+```bash
+# 1. Mount read-only with emergency recovery flags
+sudo mount -o ro,recovery,usebackuproot /dev/mapper/cryptroot /mnt
+
+# 2. Check filesystem health without modifying
+sudo btrfs check --readonly /dev/mapper/cryptroot
+
+# 3. Scrub and correct checksum errors online
+sudo btrfs scrub start /persist
+sudo btrfs scrub status /persist
+```
+
+### TPM 2.0 Auto-Unlock Failure
+
+If PCR values change after a firmware/BIOS update, TPM auto-unlock may prompt for your manual passphrase:
+
+1. Enter your manual LUKS disk passphrase at the emergency prompt.
+1. Once booted into the system, re-enroll TPM 2.0 with current hardware PCR registers:
+   ```bash
+   # Remove existing TPM token
+   sudo systemd-cryptenroll --wipe-slot=tpm2 /dev/nvme0n1p2
+
+   # Re-enroll with Secure Boot and firmware PCRs
+   sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0+2+7 /dev/nvme0n1p2
    ```
 
 ______________________________________________________________________
 
-## 🔊 Audio & PipeWire Troubleshooting
+## 🌐 Networking & Mesh Diagnostics
 
-### 1. No Audio Output or Stalled Streams
-Restart the user PipeWire stack:
+### Tailscale Routing & DNS Issues
+
 ```bash
-systemctl --user restart pipewire pipewire-pulse wireplumber
+# Verify connection to coordination servers
+tailscale status
+
+# Check if MagicDNS is resolving
+tailscale ping 100.x.y.z
+
+# Restart the Tailscale daemon
+sudo systemctl restart tailscale.service
+
+# Flush and test local DNS cache
+sudo resolvectl flush-caches
+resolvectl query myhost.apollan.cc
 ```
 
-### 2. Inspect Audio Devices & Volume Nodes
+### K3s Cluster Quorum Diagnostic
+
+On any Pluto cluster master node (`pluto`, `styx`, `hydra`):
+
 ```bash
-wpctl status
-```
-Set default audio sink:
-```bash
-wpctl set-default <sink-id>
-```
+# Check service health
+sudo systemctl status k3s.service
 
-______________________________________________________________________
+# Verify etcd cluster health
+sudo k3s etcd-snapshot list
+sudo kubectl get nodes -o wide
 
-## 💾 Storage, Impermanence & Btrfs
-
-### 1. File Not Persisting Across Reboots
-If a file or config disappears after reboot on ephemeral hosts (`mars`, `mercury`):
-1. Check if the directory is listed in the module's `preservation.preserveAt` list.
-2. Manually symlink to `/persist`:
-   ```bash
-   mkdir -p /persist/home/apollo/.config/myapp
-   ln -s /persist/home/apollo/.config/myapp ~/.config/myapp
-   ```
-
-### 2. Btrfs Read-Only or Space Exhaustion
-If a Btrfs filesystem enters emergency read-only mode:
-```bash
-# Check filesystem space
-sudo btrfs filesystem usage /
-
-# Balance metadata
-sudo btrfs balance start -dusage=5 /persist
-```
-
-______________________________________________________________________
-
-## 🌐 Networking & Tailscale
-
-### 1. Tailscale Node Offline or Key Expired
-Re-authenticate with:
-```bash
-sudo tailscale up --operator=apollo
-```
-
-### 2. DNS Resolution Failures
-Flush and restart Systemd-Resolved:
-```bash
-resolvectl flush-caches
-sudo systemctl restart systemd-resolved
+# Check K3s supervisor logs
+journalctl -u k3s.service -n 100 -f
 ```

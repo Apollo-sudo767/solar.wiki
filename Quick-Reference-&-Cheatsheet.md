@@ -1,9 +1,3 @@
-> 🌐 **Official Interactive Hub**: This wiki is published as an interactive book with instant full-text search (<kbd>S</kbd>) on [**GitHub Pages**](https://apollo-sudo767.github.io/solar/).
->
-> 📖 Read this page on GitHub Pages: [**https://apollo-sudo767.github.io/solar/**](https://apollo-sudo767.github.io/solar/)
-
----
-
 # Quick Reference & Cheatsheet ⚡
 
 A concise cheatsheet of essential commands, flake operations, and system maintenance tasks in Solar.
@@ -55,3 +49,14 @@ ______________________________________________________________________
 | **Edit Secret File** | `agenix -e secrets/<name>.age` | Decrypts, opens in `$EDITOR`, re-encrypts |
 | **Rekey All Secrets** | `agenix -r` | Rekey secrets for all host public keys |
 | **Check Decrypted Secret** | `cat /run/agenix/<name>` | View live decrypted secret in RAM |
+
+______________________________________________________________________
+
+## 🪐 Pluto Cluster Management
+
+| Task | Command | Description |
+| :--- | :--- | :--- |
+| **Cluster Node Status** | `kubectl get nodes -o wide` | List HA control plane nodes and readiness |
+| **Check Flux CD Sync** | `flux get kustomizations` | View GitOps reconciliation state |
+| **Trigger Flux Sync** | `flux reconcile kustomization apps --with-source` | Force immediate workload update from Git |
+| **Game Server Pod Logs** | `kubectl logs -n games -l app=minecraft -c minecraft-server -f` | Follow live Minecraft server console |

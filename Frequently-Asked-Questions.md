@@ -1,40 +1,51 @@
-> 🌐 **Official Interactive Hub**: This wiki is published as an interactive book with instant full-text search (<kbd>S</kbd>) on [**GitHub Pages**](https://apollo-sudo767.github.io/solar/).
->
-> 📖 Read this page on GitHub Pages: [**https://apollo-sudo767.github.io/solar/**](https://apollo-sudo767.github.io/solar/)
+# Frequently Asked Questions ❓
 
----
-
-# Frequently Asked Questions (FAQ) ❓
-
-Answers to frequently asked questions about the architecture, workflows, and tools in Solar.
+Common questions regarding the Solar architecture, design decisions, storage, and platform support.
 
 ______________________________________________________________________
 
-## 🌲 Architecture & Dendritic Modules
+## 🌟 General Architecture
 
-### Q: Why is it called a "Dendritic" configuration?
-In neuroscience and botany, dendrites are branched structures that receive and relay signals to a central core. In Solar, modules act as independent branches that are automatically discovered and composed into high-level suites (`workstation`, `gaming`, `creator`, `server`), terminating in host leaves (`mars`, `mercury`, `venus`) without requiring manual centralized imports lists.
+### Why use an automated "Dendritic" module tree?
 
-### Q: How do suites differ from regular modules?
-- **Modules** are fine-grained, atomic capability switches (e.g. `programs.media.davinci`, `core.boot.secureBoot`).
-- **Suites** are composite collections of complementary modules enabled using `lib.mkDefault` (e.g. `suites.creator` enables DaVinci, OBS, VLC, Ani-CLI, and media codecs together).
+In traditional NixOS flakes, developers manually import lists of Nix files in `imports = [ ... ]`, leading to import drift, circular dependencies, and repetitive boilerplate. Solar's dendritic scanner automatically discovers and imports all feature modules, desktop environments, and platform settings.
 
-### Q: Why are themes and greeters not inside suites?
-Aesthetic identity (Stylix themes, color schemes, wallpapers) and login greeters (ReGreet, SDDM, GDM, Cosmic-greeter) are deeply personal to each physical device. Keeping them strictly in host files ensures that enabling a suite like `suites.workstation` or `suites.desktops.niri` never overrides your preferred machine styling.
+### What is the difference between `isDarwin` and `isTotal`?
 
-______________________________________________________________________
-
-## 💾 Storage & Ephemeral Root
-
-### Q: What is "wipe-on-boot" (ephemeral root)?
-On hosts like **Mars** and **Mercury**, the root filesystem (`/`) is mounted in RAM (`tmpfs`) or wiped on every boot. Only directories explicitly declared in `preservation` (such as `.config`, `.local/share`, `/etc/nixos`, and `/var/log`) survive reboots on the NVMe `/persist` subvolume. This prevents filesystem rot, stale cache buildup, and accidental unmanaged state.
-
-### Q: How do I keep a new application's state on an ephemeral host?
-Declare it in the module's `preservation.preserveAt` block, or place the directory under `/persist/home/apollo/` and symlink it to your home folder.
+- **`isDarwin`**: Evaluates `true` when building for macOS (`aarch64-darwin` or `x86_64-darwin`), filtering out Linux-exclusive kernel options, systemd daemons, and Wayland packages.
+- **`isTotal`**: Controls full vs. minimal system feature sets, allowing lightweight deployment on testbeds or resource-constrained nodes.
 
 ______________________________________________________________________
 
-## 🍏 macOS Darwin Integration
+## 💾 Storage & Preservation
 
-### Q: How does Solar manage both NixOS and macOS in the same flake?
-`flake.nix` exports both `nixosConfigurations` (for Linux hosts) and `darwinConfigurations` (for macOS hosts like **Phobos**). The module autoscanner (`modules/default.nix`) uses platform reflection to load `modules/darwin/` and modules with `isDarwin` or `isTotal` on macOS while excluding Linux-only kernel and driver modules.
+### How does wipe-on-boot root (`tmpfs`) work without data loss?
+
+Solar mounts the root filesystem `/` entirely in RAM (`tmpfs`). When the computer powers down or reboots, RAM clears and the root filesystem resets to a pristine state. Persistent directories (SSH keys, system state, logs, Home directories, Docker/K3s runtime data) are explicitly bound to `/persist` and `/persist/bulk` on physical NVMe/HDD partitions using `preservation` and `impermanence`.
+
+### What happens if I forget to persist a file or directory?
+
+Any files created outside of `/persist`, `/nix`, or `/persist/bulk` will disappear upon reboot. To permanently keep files:
+
+1. Add the path to `myFeatures.storage.preservation.preserveDirectories` in your host or suite configuration.
+1. Rebuild the system (`nh os switch .`).
+
+______________________________________________________________________
+
+## 🔐 Secrets & Security
+
+### Can I build Solar without access to private secrets?
+
+Yes! Solar adheres to a **Zero-Secret Bootstrap** architecture. Standalone hosts and development environments evaluate and boot without requiring access to private secret flakes. Hosts requiring credentials (e.g. WiFi passphrases, VPN configs, or K3s join tokens) seamlessly load encrypted Age files via `agenix-rekey` when private master keys are present.
+
+### How are secrets injected into the Pluto K3s Cluster?
+
+No secret manifests or plaintext tokens are checked into Git. Instead, NixOS on `pluto` runs `k3s-secrets-sync.service` on boot. It reads the local decrypted Agenix secrets and creates or updates native Kubernetes Secrets in their respective namespaces using `kubectl`.
+
+______________________________________________________________________
+
+## 🍎 macOS & Darwin Support
+
+### Can I use the same flake for both Linux and macOS?
+
+Yes! Host `phobos` is an Apple Silicon MacBook running `nix-darwin` with Homebrew integration, Raycast, and macOS system preferences, managed entirely from this unified flake repository.
